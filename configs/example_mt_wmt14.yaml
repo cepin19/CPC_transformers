@@ -1,0 +1,72 @@
+# Machine Translation Training with WMT14 Dataset
+# English to German translation using WMT14 dataset
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: 128
+  freeze_base: false
+  freeze_target: true
+  run_cpc: true
+  
+  # Improved CPC parameters
+  cpc_multiple_shifts: [1] #[1, 2, 3]
+  cpc_vectorized: false
+  cpc_per_timestep_output: false
+  
+  # Multi-token generation
+  multi_token_generation: false
+  num_tokens_to_generate: 1
+
+data:
+  train_subset: 100000  # Small subset for testing
+  max_seq_len: 256  # Shorter sequences
+  batch_size: 24  # Small batch for testing
+  source_lang: "cs"
+  target_lang: "en"
+  mt_dataset: "wmt14"  # WMT14 dataset
+  
+  # Dataset split configuration
+  split: "train"  # Training split name
+  eval_split: "validation"  # Evaluation split name
+
+training:
+  epochs: 10  # Very short for testing
+  learning_rate: 1e-4
+  output_dir: "./cpc_llama_wmt_out2"
+  save_steps: 50
+  eval_steps: 25
+  logging_steps: 10
+  warmup_steps: 5
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 1
+  dataloader_num_workers: 0  # Disable multiprocessing for testing
+  remove_unused_columns: false
+  report_to: "wandb"  # Enable wandb for logging
+  bf16: true  # Disable bf16 for compatibility
+  tf32: true  # Disable tf32 for compatibility
+  gradient_checkpointing: false  # Disable for testing
+
+wandb:
+  enabled: true
+  project_name: "cpc-transformer"
+  run_name: null  # Will be set automatically based on config file
+  tags: ["mt", "wmt14", "en-de", "cpc"]
+  notes: "Machine translation training with WMT14 dataset (EN-DE)"
+  group: "mt-experiments"
+  job_type: "training"
+
+mt_eval:
+  enabled: true
+  eval_dataset: "wmt14"
+  eval_subset: 256
+  max_eval_length: 128
+  num_beams: 1
+  length_penalty: 1.0
+  early_stopping: true
+  metrics: ["bleu", "chrf"]
+
+# Additional settings
+device: "cuda"
+seed: 42

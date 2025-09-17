@@ -1,0 +1,35 @@
+# Quick Test Configuration
+# Use this for fast testing and debugging
+
+model:
+  model_name: "gpt2"  # Small, fast model
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: null
+  freeze_base: false
+  freeze_target: false
+  run_cpc: true
+
+data:
+  dataset_name: "roneneldan/TinyStories"
+  train_subset: 50      # Very small for quick testing
+  eval_subset: 10
+  max_seq_len: 32       # Shorter sequences
+  batch_size: 2         # Small batch size
+
+training:
+  epochs: 0.1           # Very short training
+  learning_rate: 0.001
+  output_dir: "./quick_test_output"
+  save_steps: 50
+  eval_steps: 25
+  logging_steps: 10
+  bf16: false
+  tf32: false
+  gradient_checkpointing: false
+  optim: "adamw"
+  save_total_limit: 1
+
+seed: 42
+device: "cpu"  # Use CPU for compatibility
+

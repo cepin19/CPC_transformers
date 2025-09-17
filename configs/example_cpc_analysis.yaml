@@ -1,0 +1,53 @@
+# Example configuration for CPC per-timestep analysis
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: null
+  freeze_base: false
+  freeze_target: false
+  run_cpc: true
+  
+  # Analysis-focused CPC parameters
+  cpc_multiple_shifts: [1]        # Single shift for analysis
+  cpc_vectorized: false           # Use loop-based for detailed analysis
+  cpc_per_timestep_output: true   # Enable per-timestep output for analysis
+
+data:
+  dataset_name: "roneneldan/TinyStories"
+  train_subset: 500
+  eval_subset: 50
+  max_seq_len: 64
+  batch_size: 4
+
+training:
+  epochs: 0.1
+  learning_rate: 0.0001
+  output_dir: "./cpc_analysis_output"
+  save_steps: 100
+  eval_steps: 50
+  logging_steps: 10
+  bf16: false
+  tf32: false
+  gradient_checkpointing: false
+  optim: "adamw"
+  save_total_limit: 1
+  report_to: "wandb"
+
+# Weights & Biases configuration
+wandb:
+  enabled: true
+  project_name: "cpc-transformer"
+  run_name: "cpc-per-timestep-analysis"
+  tags: ["cpc", "analysis", "per-timestep", "debugging"]
+  notes: "Analyzing CPC performance per timestep with detailed output"
+  group: "cpc-analysis-experiments"
+  job_type: "analysis"
+
+# Machine Translation evaluation configuration
+mt_eval:
+  enabled: false
+
+seed: 42
+device: "auto"

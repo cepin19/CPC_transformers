@@ -1,0 +1,69 @@
+# Production Machine Translation Training Configuration
+# English to German translation with comprehensive training setup
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: 256
+  freeze_base: false
+  freeze_target: false
+  run_cpc: true
+  
+  # Improved CPC parameters
+  cpc_multiple_shifts: [1, 2, 3, 4, 5]
+  cpc_vectorized: true
+  cpc_per_timestep_output: true  # Enable per-timestep output for analysis
+  
+  # Multi-token generation
+  multi_token_generation: true
+  num_tokens_to_generate: 3  # Generate 3 tokens at each position
+
+data:
+  train_subset: 10000  # Larger subset for production training
+  max_seq_len: 256
+  batch_size: 8
+  source_lang: "en"
+  target_lang: "de"
+  mt_dataset: "opus_books"
+
+training:
+  epochs: 3.0
+  learning_rate: 5e-5
+  output_dir: "./cpc_llama_mt_production"
+  save_steps: 500
+  eval_steps: 250
+  logging_steps: 50
+  warmup_steps: 100
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 2
+  dataloader_num_workers: 4
+  remove_unused_columns: false
+  report_to: "wandb"
+  save_total_limit: 3
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_bleu"
+  greater_is_better: true
+
+wandb:
+  enabled: true
+  project_name: "cpc-transformer"
+  run_name: null  # Will be set automatically based on config file
+  tags: ["mt", "opus_books", "en-de", "cpc", "production", "multi-token"]
+  notes: "Production machine translation training with OPUS Books dataset (EN-DE) using multi-token generation"
+  group: "mt-production"
+  job_type: "training"
+
+mt_eval:
+  enabled: true
+  eval_dataset: "opus_books"
+  eval_subset: 1000
+  max_eval_length: 256
+  num_beams: 4
+  length_penalty: 1.0
+  early_stopping: true
+  metrics: ["bleu", "meteor", "rouge", "bertscore", "comet"]
+
+# Additional settings
+device: "cuda"
+seed: 42

@@ -1,0 +1,69 @@
+# Minimal Machine Translation Training Configuration
+# Uses the smallest possible model and settings for very limited RAM
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"  # Smallest GPT-2 model
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: 16  # Very short sequences
+  freeze_base: false
+  freeze_target: false
+  run_cpc: true
+  
+  # Minimal CPC parameters
+  cpc_multiple_shifts: [1]  # Single shift only
+  cpc_vectorized: true
+  cpc_per_timestep_output: false
+  
+  # No multi-token generation
+  multi_token_generation: false
+  num_tokens_to_generate: 1
+
+data:
+  train_subset: 10  # Minimal dataset
+  max_seq_len: 16   # Very short sequences
+  batch_size: 1     # Single sample per batch
+  source_lang: "de"
+  target_lang: "en"
+  mt_dataset: "opus_books"
+
+training:
+  epochs: 0.01  # Minimal training
+  learning_rate: 1e-4
+  output_dir: "./cpc_llama_mt_minimal"
+  save_steps: 2
+  eval_steps: 1
+  logging_steps: 1
+  warmup_steps: 0
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 1
+  dataloader_num_workers: 0  # No multiprocessing
+  remove_unused_columns: false
+  report_to: "none"  # No logging
+  bf16: false  # Use fp32 to avoid issues
+  tf32: false
+  gradient_checkpointing: false  # Disable to save memory
+  optim: "adamw_torch"  # Simpler optimizer
+
+wandb:
+  enabled: false
+  project_name: "cpc-transformer"
+  run_name: null
+  tags: ["mt", "minimal", "opus_books", "de-en", "cpc"]
+  notes: "Minimal machine translation training test"
+  group: "mt-minimal"
+  job_type: "training"
+
+mt_eval:
+  enabled: true
+  eval_dataset: "opus_books"
+  eval_subset: 5
+  max_eval_length: 16
+  num_beams: 1  # Greedy decoding
+  length_penalty: 1.0
+  early_stopping: true
+  metrics: ["bleu"]  # Only BLEU for minimal evaluation
+
+# Additional settings
+device: "cuda"
+seed: 42

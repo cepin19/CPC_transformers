@@ -1,0 +1,52 @@
+# Working MT Configuration
+# Uses a simple approach that works with limited resources
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"  # Use a model that works with standard transformers
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: 16
+  freeze_base: false
+  freeze_target: false
+  run_cpc: false  # Disable CPC for now to test basic functionality
+
+data:
+  train_subset: 5  # Very small for testing
+  max_seq_len: 16
+  batch_size: 1
+  source_lang: "de"
+  target_lang: "en"
+  mt_dataset: "opus_books"
+
+training:
+  epochs: 0.01
+  learning_rate: 1e-4
+  output_dir: "./cpc_llama_mt_working"
+  save_steps: 1
+  eval_steps: 1
+  logging_steps: 1
+  warmup_steps: 0
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 1
+  dataloader_num_workers: 0
+  remove_unused_columns: false
+  report_to: "none"
+  bf16: false
+  tf32: false
+  gradient_checkpointing: false
+  optim: "adamw_torch"
+
+wandb:
+  enabled: false
+  project_name: "cpc-transformer"
+  run_name: null
+  tags: ["mt", "working", "opus_books", "de-en"]
+  notes: "Working MT training test"
+  group: "mt-working"
+  job_type: "training"
+
+mt_eval:
+  enabled: false  # Disable for now
+
+device: "cuda"
+seed: 42

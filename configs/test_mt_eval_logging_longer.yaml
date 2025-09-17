@@ -1,0 +1,71 @@
+# Test MT Evaluation Logging Configuration
+# Uses a public model for testing wandb logging at every eval step
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: 64
+  freeze_base: false
+  freeze_target: false
+  run_cpc: false
+  
+  # Improved CPC parameters
+  cpc_multiple_shifts: [1]
+  cpc_vectorized: false
+  cpc_per_timestep_output: false
+  
+  # Multi-token generation
+  multi_token_generation: false
+  num_tokens_to_generate: 1
+
+data:
+  train_subset: 10000  # Small subset for testing
+  max_seq_len: 256  # Shorter sequences
+  batch_size: 24  # Small batch for testing
+  source_lang: "eng_Latn"  # English (Latin script)
+  target_lang: "ces_Latn"  # French (Latin script)
+  mt_dataset: "bri25yu/flores200_devtest_translation_pairs"  # Flores dataset
+  mt_source_column: "source"  # Flores uses flat structure with source/target columns
+  mt_target_column: "target"  # Will use source_lang/target_lang for filtering
+  split: "devtest"
+  eval_split: "devtest"
+training:
+  epochs: 100000  # Very short for testing
+  learning_rate: 8e-5
+  output_dir: "./test_mt_eval_logging"
+  save_steps: 2000
+  eval_steps: 200  # Evaluate every 5 steps
+  logging_steps: 2
+  warmup_steps: 1
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 1
+  dataloader_num_workers: 0
+  remove_unused_columns: false
+  report_to: "wandb"  # Enable wandb for logging
+  bf16: true
+  tf32: true
+  gradient_checkpointing: false
+
+wandb:
+  enabled: true
+  project_name: "cpc-transformer"
+  run_name: null
+  tags: ["mt", "test", "eval-logging"]
+  notes: "Test MT evaluation logging at every eval step"
+  group: "mt-eval-test"
+  job_type: "training"
+
+mt_eval:
+  enabled: true
+  eval_dataset: "bri25yu/flores200_devtest_translation_pairs"
+  eval_subset: 10  # Very small for testing
+  max_eval_length: 256
+  num_beams: 2
+  length_penalty: 1.0
+  early_stopping: true
+  metrics: ["bleu", "chrf"]
+
+# Additional settings
+device: "cuda"
+seed: 42

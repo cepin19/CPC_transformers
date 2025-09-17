@@ -1,0 +1,96 @@
+# Weights & Biases sweep configuration
+# Use this with: wandb sweep configs/wandb_sweep_config.yaml
+
+program: train.py
+method: grid  # or "random", "bayes"
+name: cpc-alpha-sweep
+metric:
+  goal: minimize
+  name: eval/loss
+
+parameters:
+  # CPC parameters to sweep
+  cpc_alpha:
+    values: [1e-3, 1e-4, 1e-5, 1e-6, 1e-7]
+  
+  cpc_shift:
+    values: [1, 3, 5]
+  
+  # Training parameters
+  learning_rate:
+    values: [1e-4, 5e-4, 1e-3]
+  
+  batch_size:
+    values: [4, 8, 16]
+  
+  # Freezing strategies
+  freeze_target:
+    values: [true, false]
+  
+  # Fixed parameters
+  model_name:
+    value: "meta-llama/Llama-3.2-1B"
+  
+  train_subset:
+    value: 5000
+  
+  eval_subset:
+    value: 500
+  
+  max_seq_len:
+    value: 128
+  
+  epochs:
+    value: 0.5
+  
+  output_dir:
+    value: "./wandb_sweep_output"
+  
+  save_steps:
+    value: 2000
+  
+  eval_steps:
+    value: 500
+  
+  logging_steps:
+    value: 100
+  
+  bf16:
+    value: false
+  
+  tf32:
+    value: false
+  
+  gradient_checkpointing:
+    value: false
+  
+  optim:
+    value: "adamw"
+  
+  save_total_limit:
+    value: 1
+  
+  report_to:
+    value: "wandb"
+  
+  wandb_enabled:
+    value: true
+  
+  wandb_project:
+    value: "cpc-transformer-sweep"
+  
+  wandb_tags:
+    value: ["sweep", "cpc", "alpha-sweep"]
+  
+  wandb_notes:
+    value: "Hyperparameter sweep for CPC alpha values"
+  
+  wandb_group:
+    value: "alpha-sweep"
+  
+  seed:
+    value: 42
+  
+  device:
+    value: "auto"
+

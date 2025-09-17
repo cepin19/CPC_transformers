@@ -1,0 +1,57 @@
+# Comprehensive Example Configuration for CPC Transformer
+# This file demonstrates all available configuration options
+
+# Model Configuration
+model:
+  # HuggingFace model name (use a public model for testing)
+  model_name: "meta-llama/Llama-3.2-1B"  # Alternative: "gpt2", "meta-llama/Llama-3.2-1B"
+  
+  # CPC-specific parameters
+  cpc_alpha: 0.1                    # Weight for CPC loss (0.1 = 10% of total loss)
+  cpc_shift: 1                      # Number of positions to shift for prediction
+  cpc_max_timestep: null            # Max timestep for CPC (null = use all)
+  run_cpc: true                     # Enable/disable CPC loss computation
+  
+  # Freezing strategies
+  freeze_base: false                # Freeze base model parameters
+  freeze_target: false              # Freeze target model parameters
+
+# Data Configuration
+data:
+  # Dataset settings
+  dataset_name: "roneneldan/TinyStories"  # HuggingFace dataset name
+  train_subset: 1000               # Training subset size (-1 = full dataset)
+  eval_subset: 100                 # Evaluation subset size
+  
+  # Sequence processing
+  max_seq_len: 128                 # Maximum sequence length
+  batch_size: 8                    # Training batch size (adjust based on GPU memory)
+
+# Training Configuration
+training:
+  # Training schedule
+  epochs: 1.0                      # Number of training epochs
+  learning_rate: 0.0001            # Learning rate
+  
+  # Output and logging
+  output_dir: "./cpc_output"       # Directory for model checkpoints
+  save_steps: 1000                 # Steps between model saves
+  eval_steps: 500                  # Steps between evaluations
+  logging_steps: 100               # Steps between logging
+  
+  # Optimization settings
+  bf16: false                      # Use bfloat16 (requires compatible hardware)
+  tf32: false                      # Use TF32 (requires compatible hardware)
+  gradient_checkpointing: false    # Enable gradient checkpointing (saves memory)
+  optim: "adamw"                   # Optimizer: "adamw", "adafactor", "adamw_torch"
+  save_total_limit: 2              # Maximum number of checkpoints to keep
+
+# Additional Parameters
+seed: 42                           # Random seed for reproducibility
+device: "auto"                     # Device: "auto", "cpu", "cuda", "cuda:0"
+
+# Experiment-specific settings (uncomment and modify as needed)
+# experiment_name: "cpc_experiment_1"
+# description: "Testing CPC with different alpha values"
+# tags: ["cpc", "language_modeling", "contrastive_learning"]
+

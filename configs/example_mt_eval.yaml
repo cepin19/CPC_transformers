@@ -1,0 +1,60 @@
+# Example configuration for Machine Translation evaluation
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"  # Use a public model for testing
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: null
+  freeze_base: false
+  freeze_target: false
+  run_cpc: true
+
+data:
+  dataset_name: "roneneldan/TinyStories"  # Training dataset
+  train_subset: 1000
+  eval_subset: 100
+  max_seq_len: 128
+  batch_size: 8
+  
+  # MT specific settings
+  source_lang: "en"
+  target_lang: "de"
+  mt_dataset: null  # No MT training data, just evaluation
+
+training:
+  epochs: 0.5
+  learning_rate: 0.0001
+  output_dir: "./mt_eval_output"
+  save_steps: 1000
+  eval_steps: 500
+  logging_steps: 100
+  bf16: false
+  tf32: false
+  gradient_checkpointing: false
+  optim: "adamw"
+  save_total_limit: 1
+  report_to: "none"
+
+# Weights & Biases configuration
+wandb:
+  enabled: false
+  project_name: "cpc-transformer"
+  run_name: "mt-evaluation"
+  tags: ["cpc", "mt", "evaluation"]
+  notes: "Evaluating CPC model on machine translation"
+  group: "mt-experiments"
+  job_type: "evaluation"
+
+# Machine Translation evaluation configuration
+mt_eval:
+  enabled: true
+  eval_dataset: "opus_books"  # Use OPUS Books for evaluation
+  eval_subset: 100  # Small subset for testing
+  max_eval_length: 128
+  num_beams: 4
+  length_penalty: 1.0
+  early_stopping: true
+  metrics: ["bleu", "meteor", "comet"]  # Evaluation metrics
+
+seed: 42
+device: "auto"

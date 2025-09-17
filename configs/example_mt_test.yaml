@@ -1,0 +1,67 @@
+# Test Machine Translation Training Configuration
+# Uses a public model for testing
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"  # Public model for testing
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: 32  # Shorter sequences
+  freeze_base: false
+  freeze_target: false
+  run_cpc: true
+  
+  # Improved CPC parameters
+  cpc_multiple_shifts: [1]  # Single shift to reduce memory
+  cpc_vectorized: true
+  cpc_per_timestep_output: false
+  
+  # Multi-token generation
+  multi_token_generation: false
+  num_tokens_to_generate: 1
+
+data:
+  train_subset: 20  # Very small subset for testing
+  max_seq_len: 32  # Shorter sequences
+  batch_size: 1  # Single batch to reduce memory
+  source_lang: "de"
+  target_lang: "en"
+  mt_dataset: "opus_books"
+
+training:
+  epochs: 0.05  # Very short training for testing
+  learning_rate: 1e-4
+  output_dir: "./cpc_llama_mt_test"
+  save_steps: 5
+  eval_steps: 3
+  logging_steps: 1
+  warmup_steps: 1
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 1
+  dataloader_num_workers: 0  # No multiprocessing to save memory
+  remove_unused_columns: false
+  report_to: "none"  # Disable wandb for testing
+  bf16: false  # Disable bf16 to reduce memory usage
+  gradient_checkpointing: false  # Disable to reduce memory usage
+
+wandb:
+  enabled: false
+  project_name: "cpc-transformer"
+  run_name: null
+  tags: ["mt", "test", "opus_books", "de-en", "cpc"]
+  notes: "Test machine translation training with OPUS Books dataset (DE-EN)"
+  group: "mt-test"
+  job_type: "training"
+
+mt_eval:
+  enabled: true
+  eval_dataset: "opus_books"
+  eval_subset: 10
+  max_eval_length: 64
+  num_beams: 2
+  length_penalty: 1.0
+  early_stopping: true
+  metrics: ["bleu", "meteor"]
+
+# Additional settings
+device: "cuda"
+seed: 42

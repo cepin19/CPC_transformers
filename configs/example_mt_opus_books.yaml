@@ -1,0 +1,65 @@
+# Machine Translation Training with OPUS Books Dataset
+# English to German translation using OPUS Books dataset
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"  # Use a smaller model for testing
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: 128
+  freeze_base: false
+  freeze_target: false
+  run_cpc: true
+  
+  # Improved CPC parameters
+  cpc_multiple_shifts: [1, 2, 3]
+  cpc_vectorized: true
+  cpc_per_timestep_output: false
+  
+  # Multi-token generation
+  multi_token_generation: false
+  num_tokens_to_generate: 1
+
+data:
+  train_subset: 1000  # Small subset for testing
+  max_seq_len: 128
+  batch_size: 4
+  source_lang: "en"
+  target_lang: "es"
+  mt_dataset: "opus_books"  # Real MT dataset
+
+training:
+  epochs: 1.0
+  learning_rate: 1e-4
+  output_dir: "./cpc_llama_mt_out"
+  save_steps: 100
+  eval_steps: 50
+  logging_steps: 10
+  warmup_steps: 10
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 1
+  dataloader_num_workers: 2
+  remove_unused_columns: false
+  report_to: "wandb"
+
+wandb:
+  enabled: true
+  project_name: "cpc-transformer"
+  run_name: null  # Will be set automatically based on config file
+  tags: ["mt", "opus_books", "en-de", "cpc"]
+  notes: "Machine translation training with OPUS Books dataset (EN-DE)"
+  group: "mt-experiments"
+  job_type: "training"
+
+mt_eval:
+  enabled: true
+  eval_dataset: "opus_books"
+  eval_subset: 100
+  max_eval_length: 128
+  num_beams: 4
+  length_penalty: 1.0
+  early_stopping: true
+  metrics: ["bleu", "meteor", "rouge", "bertscore", "comet"]
+
+# Additional settings
+device: "cuda"
+seed: 42

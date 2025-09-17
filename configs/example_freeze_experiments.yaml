@@ -1,0 +1,38 @@
+# Freezing Strategy Experiments Configuration
+# Use this as a template for testing different freezing strategies
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: null
+  freeze_base: false     # Change these for different experiments:
+  freeze_target: false   # - No freeze: both false
+                          # - Freeze base: freeze_base=true, freeze_target=false
+                          # - Freeze target: freeze_base=false, freeze_target=true
+                          # - Freeze both: both true
+  run_cpc: true
+
+data:
+  dataset_name: "roneneldan/TinyStories"
+  train_subset: 5000
+  eval_subset: 200
+  max_seq_len: 128
+  batch_size: 8
+
+training:
+  epochs: 1.0
+  learning_rate: 0.0001
+  output_dir: "./freeze_experiment_output"  # Will be overridden by experiment script
+  save_steps: 1000
+  eval_steps: 500
+  logging_steps: 100
+  bf16: false
+  tf32: false
+  gradient_checkpointing: false
+  optim: "adamw"
+  save_total_limit: 1
+
+seed: 42
+device: "auto"
+

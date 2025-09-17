@@ -1,0 +1,68 @@
+# Test MT Evaluation Logging Configuration
+# Uses a public model for testing wandb logging at every eval step
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: 64
+  freeze_base: false
+  freeze_target: false
+  run_cpc: true
+  
+  # Improved CPC parameters
+  cpc_multiple_shifts: [1]
+  cpc_vectorized: false
+  cpc_per_timestep_output: false
+  
+  # Multi-token generation
+  multi_token_generation: false
+  num_tokens_to_generate: 1
+
+data:
+  train_subset: 1000  # Small subset for testing
+  max_seq_len: 64  # Shorter sequences
+  batch_size: 4  # Small batch for testing
+  source_lang: "cs"
+  target_lang: "en"
+  mt_dataset: "wmt14"  # WMT14 dataset
+
+training:
+  epochs: 0.1  # Very short for testing
+  learning_rate: 1e-4
+  output_dir: "./test_mt_eval_logging"
+  save_steps: 1000  # Disable saving to avoid shared tensor error
+  eval_steps: 5  # Evaluate every 5 steps
+  logging_steps: 2
+  warmup_steps: 1
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 1
+  dataloader_num_workers: 0
+  remove_unused_columns: false
+  report_to: "wandb"  # Enable wandb for logging
+  bf16: false
+  tf32: false
+  gradient_checkpointing: false
+
+wandb:
+  enabled: true
+  project_name: "cpc-transformer"
+  run_name: null
+  tags: ["mt", "test", "eval-logging"]
+  notes: "Test MT evaluation logging at every eval step"
+  group: "mt-eval-test"
+  job_type: "training"
+
+mt_eval:
+  enabled: true
+  eval_dataset: "wmt14"
+  eval_subset: 5  # Very small for testing
+  max_eval_length: 64
+  num_beams: 2
+  length_penalty: 1.0
+  early_stopping: true
+  metrics: ["bleu", "chrf"]
+
+# Additional settings
+device: "cuda"
+seed: 42

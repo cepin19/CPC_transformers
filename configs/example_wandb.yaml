@@ -1,0 +1,45 @@
+# Example configuration with Weights & Biases logging enabled
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: null
+  freeze_base: false
+  freeze_target: false
+  run_cpc: true
+
+data:
+  dataset_name: "roneneldan/TinyStories"
+  train_subset: 1000
+  eval_subset: 100
+  max_seq_len: 128
+  batch_size: 8
+
+training:
+  epochs: 1.0
+  learning_rate: 0.0001
+  output_dir: "./wandb_output"
+  save_steps: 1000
+  eval_steps: 500
+  logging_steps: 100
+  bf16: false
+  tf32: false
+  gradient_checkpointing: false
+  optim: "adamw"
+  save_total_limit: 1
+  report_to: "wandb"  # Enable wandb reporting
+
+# Weights & Biases configuration
+wandb:
+  enabled: true
+  project_name: "cpc-transformer"
+  run_name: "cpc-experiment-1"
+  tags: ["cpc", "language_modeling", "contrastive_learning"]
+  notes: "Testing CPC with DialoGPT-small on TinyStories"
+  group: "cpc-experiments"
+  job_type: "training"
+
+seed: 42
+device: "auto"
+

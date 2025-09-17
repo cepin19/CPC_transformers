@@ -1,0 +1,57 @@
+# Example configuration showing different languages and columns for training vs evaluation
+
+model:
+  model_name: "gpt2"
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: 64
+  freeze_base: false
+  freeze_target: false
+  run_cpc: false
+
+data:
+  # Training dataset settings
+  dataset_name: "bri25yu/flores200_devtest_translation_pairs"
+  train_subset: 100
+  source_lang: "ces"      # Czech for training
+  target_lang: "eng"      # English for training
+  split: "train"
+  eval_split: "validation"
+  max_seq_len: 256
+  mt_dataset: "flores"
+  mt_source_column: "source"  # Column name for training
+  mt_target_column: "target"  # Column name for training
+
+training:
+  output_dir: "outputs/different_langs_example"
+  epochs: 1.0
+  learning_rate: 5e-5
+  warmup_steps: 100
+  logging_steps: 10
+  save_steps: 1000
+  eval_steps: 500
+  load_best_model_at_end: false
+  metric_for_best_model: "loss"
+  greater_is_better: false
+
+mt_eval:
+  enabled: true
+  # Evaluation dataset settings (different from training)
+  eval_dataset: "bri25yu/flores200_devtest_translation_pairs"
+  eval_subset: 50
+  eval_source_lang: "deu"     # German for evaluation (different from training)
+  eval_target_lang: "fra"     # French for evaluation (different from training)
+  eval_source_column: "source"  # Could be different column name
+  eval_target_column: "target"  # Could be different column name
+  max_eval_length: 128
+  num_beams: 2
+  length_penalty: 1.0
+  early_stopping: true
+  metrics: ["bleu", "chrf"]
+
+wandb:
+  enabled: false
+
+# Additional settings
+device: "cuda"
+seed: 42

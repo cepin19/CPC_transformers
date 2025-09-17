@@ -1,0 +1,46 @@
+# Example configurations showing different column name patterns for MT datasets
+
+# Flores dataset (flat structure with language filtering)
+flores_config:
+  data:
+    mt_dataset: "bri25yu/flores200_devtest_translation_pairs"
+    source_lang: "eng_Latn"  # Language code to filter by
+    target_lang: "fra_Latn"  # Language code to filter by
+    mt_source_column: null  # Uses flat structure with source/target columns
+    mt_target_column: null  # Will filter by source_lang/target_lang columns
+
+# OPUS Books dataset (flat structure with language codes as column names)
+opus_books_config:
+  data:
+    mt_dataset: "opus_books"
+    source_lang: "cs"
+    target_lang: "en"
+    mt_source_column: null  # No nested structure, direct language columns
+    mt_target_column: null  # Uses source_lang/target_lang as column names
+
+# Custom dataset with specific column names
+custom_config:
+  data:
+    mt_dataset: "my_custom_dataset"
+    source_lang: "source_text"
+    target_lang: "target_text"
+    mt_source_column: null  # Direct column access
+    mt_target_column: null  # Uses source_lang/target_lang as column names
+
+# Dataset with custom nested structure
+nested_custom_config:
+  data:
+    mt_dataset: "my_nested_dataset"
+    source_lang: "en"
+    target_lang: "de"
+    mt_source_column: "translations"  # Custom nested column name
+    mt_target_column: null  # Uses source_lang/target_lang as keys
+
+# Dataset with completely custom column names
+fully_custom_config:
+  data:
+    mt_dataset: "my_fully_custom_dataset"
+    source_lang: "english"
+    target_lang: "german"
+    mt_source_column: "text_pairs"  # Custom nested column
+    mt_target_column: "language_mapping"  # Custom target column (if needed)

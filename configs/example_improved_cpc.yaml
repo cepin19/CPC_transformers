@@ -1,0 +1,53 @@
+# Example configuration demonstrating improved CPC features
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"
+  cpc_alpha: 0.1
+  cpc_shift: 1
+  cpc_max_timestep: null
+  freeze_base: false
+  freeze_target: false
+  run_cpc: true
+  
+  # New improved CPC parameters
+  cpc_multiple_shifts: [1, 2, 3]  # Use multiple shifts simultaneously
+  cpc_vectorized: true            # Use vectorized computation for better performance
+  cpc_per_timestep_output: false  # Use scalar output (backward compatible)
+
+data:
+  dataset_name: "roneneldan/TinyStories"
+  train_subset: 1000
+  eval_subset: 100
+  max_seq_len: 128
+  batch_size: 8
+
+training:
+  epochs: 0.5
+  learning_rate: 0.0001
+  output_dir: "./improved_cpc_output"
+  save_steps: 1000
+  eval_steps: 500
+  logging_steps: 100
+  bf16: false
+  tf32: false
+  gradient_checkpointing: false
+  optim: "adamw"
+  save_total_limit: 1
+  report_to: "wandb"
+
+# Weights & Biases configuration
+wandb:
+  enabled: true
+  project_name: "cpc-transformer"
+  run_name: "improved-cpc-multi-shift"
+  tags: ["cpc", "improved", "multi-shift", "vectorized"]
+  notes: "Testing improved CPC with multiple shifts and vectorized computation"
+  group: "improved-cpc-experiments"
+  job_type: "training"
+
+# Machine Translation evaluation configuration
+mt_eval:
+  enabled: false
+
+seed: 42
+device: "auto"

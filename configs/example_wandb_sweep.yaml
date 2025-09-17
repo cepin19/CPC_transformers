@@ -1,0 +1,45 @@
+# Wandb configuration for hyperparameter sweeps
+
+model:
+  model_name: "meta-llama/Llama-3.2-1B"
+  cpc_alpha: 0.1  # This will be overridden by sweep
+  cpc_shift: 1
+  cpc_max_timestep: null
+  freeze_base: false
+  freeze_target: true
+  run_cpc: true
+
+data:
+  dataset_name: "roneneldan/TinyStories"
+  train_subset: 5000
+  eval_subset: 500
+  max_seq_len: 128
+  batch_size: 8
+
+training:
+  epochs: 0.5
+  learning_rate: 0.0001
+  output_dir: "./wandb_sweep_output"
+  save_steps: 2000
+  eval_steps: 500
+  logging_steps: 100
+  bf16: false
+  tf32: false
+  gradient_checkpointing: false
+  optim: "adamw"
+  save_total_limit: 1
+  report_to: "wandb"
+
+# Wandb configuration for sweeps
+wandb:
+  enabled: true
+  project_name: "cpc-transformer"
+  run_name: null  # Will be auto-generated
+  tags: ["sweep", "cpc", "alpha-sweep"]
+  notes: "Hyperparameter sweep for CPC alpha values"
+  group: "alpha-sweep"
+  job_type: "sweep"
+
+seed: 42
+device: "auto"
+
